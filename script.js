@@ -386,8 +386,10 @@ async function loadFullConfession() {
     container.appendChild(card);
 }
 
+
 // =================================
 // SONG SEARCH — iTUNES API
+// JSONP + COUNTRY FALLBACK
 // =================================
 
 const songInput = document.getElementById("songSearch");
@@ -403,7 +405,6 @@ if (songInput && songResults) {
         selectedSong = document.createElement("input");
         selectedSong.type = "hidden";
         selectedSong.id = "selectedSong";
-
         songInput.parentElement.appendChild(selectedSong);
     }
 
@@ -413,66 +414,143 @@ if (songInput && songResults) {
     }
 
     let searchTimer;
-    let currentController;
+    let currentSearch = null;
+    let searchNumber = 0;
 
-    songInput.addEventListener("input", () => {
-        clearTimeout(searchTimer);
+    // Search using JSONP to avoid browser cross-origin fetch issues.
+    function searchItunes(query, country) {
+        return new Promise((resolve, reject) => {
+            const callbackName = "itunesSearchCallback" + (++searchNumber);
+            const script = document.createElement("script");
+            let finished = false;
 
-        selectedSong.value = "";
-        selectedSongData = null;
+            const cleanup = () => {
+                if (finished) return;
+                finished = true;
 
-        if (albumCover) {
-            albumCover.style.visibility = "hidden";
-            albumCover.removeAttribute("src");
-        }
+                clearTimeout(timeout);
+                script.remove();
 
-        songResults.innerHTML = "";
+                try {
+                    delete window[callbackName];
+                } catch (_) {
+                    window[callbackName] = undefined;
+                }
 
-        const query = songInput.value.trim();
+                if (currentSearch && currentSearch.cleanup === cleanup) {
+                    currentSearch.cleanup = null;
+                }
+            };
 
-        if (query.length >= 2) {
-            searchTimer = setTimeout(() => {
-                searchSongs(query);
-            }, 400);
-        }
-    });
+            const timeout = setTimeout(() => {
+                cleanup();
+                reject(new Error("iTunes search timed out."));
+            }, 12000);
+
+            window[callbackName] = data => {
+                cleanup();
+                resolve(data);
+            };
+
+            script.onerror = () => {
+                cleanup();
+                reject(new Error("Unable to reach iTunes."));
+            };
+
+            const params = new URLSearchParams({
+                term: query,
+                media: "music",
+                entity: "song",
+                limit: "25",
+                callback: callbackName
+            });
+
+            if (country) {
+                params.set("country", country);
+            }
+
+            script.src =
+                "https://itunes.apple.com/search?" + params.toString();
+
+            if (currentSearch) {
+                currentSearch.cleanup = cleanup;
+            }
+
+            document.body.appendChild(script);
+        });
+    }
 
     async function searchSongs(query) {
-        if (currentController) {
-            currentController.abort();
+        if (currentSearch && currentSearch.cleanup) {
+            currentSearch.cleanup();
         }
 
-        currentController = new AbortController();
+        const searchId = ++searchNumber;
+        currentSearch = {
+            id: searchId,
+            cleanup: null
+        };
 
         songResults.innerHTML =
             "<p class='song-status'>searching...</p>";
 
         try {
-            const url =
-                "https://itunes.apple.com/search?term=" +
-                encodeURIComponent(query) +
-                "&media=music&entity=song&limit=10&country=ph";
+            let data = null;
+            let lastError = null;
 
-            const response = await fetch(url, {
-                signal: currentController.signal
-            });
+            // Try the Philippine catalog, then US, then the default catalog.
+            const countries = ["ph", "us", null];
 
-            if (!response.ok) {
-                throw new Error("search failed");
+            for (const country of countries) {
+                if (!currentSearch || currentSearch.id !== searchId) {
+                    return;
+                }
+
+                try {
+                    data = await searchItunes(query, country);
+
+                    if (data && data.results && data.results.length > 0) {
+                        break;
+                    }
+                } catch (error) {
+                    lastError = error;
+                }
             }
 
-            const data = await response.json();
+            if (!currentSearch || currentSearch.id !== searchId) {
+                return;
+            }
 
             songResults.innerHTML = "";
 
-            if (!data.results || data.results.length === 0) {
+            if (!data || !data.results || data.results.length === 0) {
+                if (lastError && !data) {
+                    throw lastError;
+                }
+
                 songResults.innerHTML =
-                    "<p class='song-status'>no songs found.</p>";
+                    "<p class='song-status'>no songs found. try another search.</p>";
 
                 return;
             }
 
+            // Remove duplicate tracks.
+            const uniqueSongs = [];
+            const seenSongs = new Set();
+
             data.results.forEach(song => {
+                const key = (
+                    (song.trackName || "") + "|" +
+                    (song.artistName || "")
+                ).toLowerCase();
+
+                if (!seenSongs.has(key)) {
+                    seenSongs.add(key);
+                    uniqueSongs.push(song);
+                }
+            });
+
+            uniqueSongs.forEach(song => {
                 const result = document.createElement("button");
 
                 result.type = "button";
@@ -542,7 +620,9 @@ if (songInput && songResults) {
             });
 
         } catch (error) {
-            if (error.name === "AbortError") return;
+            if (!currentSearch || currentSearch.id !== searchId) {
+                return;
+            }
 
             console.error("song search error:", error);
 
@@ -550,7 +630,36 @@ if (songInput && songResults) {
                 "<p class='song-status'>unable to search songs. try again.</p>";
         }
     }
+
+    songInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+
+        if (currentSearch && currentSearch.cleanup) {
+            currentSearch.cleanup();
+        }
+
+        currentSearch = null;
+
+        selectedSong.value = "";
+        selectedSongData = null;
+
+        if (albumCover) {
+            albumCover.style.visibility = "hidden";
+            albumCover.removeAttribute("src");
+        }
+
+        songResults.innerHTML = "";
+
+        const query = songInput.value.trim();
+
+        if (query.length >= 2) {
+            searchTimer = setTimeout(() => {
+                searchSongs(query);
+            }, 400);
+        }
+    });
 }
+
 
 // =================================
 // SUBMIT CONFESSION
