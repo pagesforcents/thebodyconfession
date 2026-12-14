@@ -1,0 +1,736 @@
+
+/* =================================
+   THE BODY — MAIN DESIGN
+================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap');
+
+:root {
+    --black: #080608;
+    --panel: #100B10;
+    --pink: #E98AB8;
+    --light-pink: #F5B5D3;
+    --muted-pink: #B87998;
+    --border: #713B57;
+    --white: #F8EAF1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    padding: 0 20px;
+}
+
+/* =================================
+   NAVIGATION
+================================= */
+
+.navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 38px;
+    padding: 30px 10px;
+    border-bottom: 1px solid #30202B;
+}
+
+.navigation a {
+    color: #C58BA5;
+    text-decoration: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    transition: 0.3s ease;
+}
+
+.navigation a:hover,
+.navigation a.active {
+    color: var(--light-pink);
+}
+
+/* =================================
+   MAIN LOGO
+================================= */
+
+.logo-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 10px 25px;
+}
+
+.main-logo {
+    display: block;
+    width: 100%;
+    max-width: 490px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* =================================
+   DIVIDERS
+================================= */
+
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 10px auto 35px;
+    max-width: 750px;
+    color: var(--pink);
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(
+        to right,
+        transparent,
+        var(--border),
+        var(--pink),
+        var(--border),
+        transparent
+    );
+}
+
+.divider span {
+    font-size: 18px;
+    text-shadow: 0 0 8px var(--pink);
+}
+
+/* =================================
+   HOME / CONFESSION FORM
+================================= */
+
+.home-container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+#confessionForm {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 35px;
+    border-radius: 5px;
+    box-shadow: 0 0 20px rgba(233, 138, 184, 0.04);
+}
+
+#confessionForm h1 {
+    color: var(--pink);
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-weight: 400;
+    font-style: italic;
+    margin-bottom: 28px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 155px;
+    resize: vertical;
+    background: #0B080B;
+    color: var(--white);
+    border: 1px solid #513044;
+    padding: 17px;
+    outline: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+textarea::placeholder,
+input::placeholder {
+    color: #967185;
+    font-style: italic;
+}
+
+textarea:focus,
+input:focus {
+    border-color: var(--pink);
+}
+
+/* =================================
+   SONG ATTACHMENT
+================================= */
+
+.song-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 22px;
+    padding: 15px;
+    border: 1px solid #513044;
+    background: #0B080B;
+}
+
+.album-placeholder {
+    width: 78px;
+    height: 78px;
+    min-width: 78px;
+    flex: 0 0 78px;
+    background: #21131D;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.album-placeholder img,
+#albumCover {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none;
+    object-fit: cover;
+    object-position: center;
+    border: none;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.song-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.song-input label {
+    display: block;
+    color: var(--pink);
+    font-size: 14px;
+    margin-bottom: 8px;
+    font-style: italic;
+}
+
+.song-input input {
+    width: 100%;
+    background: transparent;
+    color: var(--white);
+    border: none;
+    border-bottom: 1px solid #513044;
+    padding: 8px 0;
+    outline: none;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+/* Song search results */
+
+#songResults {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-height: 280px;
+    overflow-y: auto;
+    margin-top: 10px;
+    background: #100B10;
+    border: 1px solid #713B57;
+}
+
+.song-result {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #392331;
+    color: #F8EAF1;
+    text-align: left;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.song-result:hover {
+    background: #24131E;
+}
+
+.song-result img,
+.song-result-cover {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.song-result-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.song-result-details strong {
+    color: #F5B5D3;
+    font-size: 14px;
+}
+
+.song-result-details small,
+.song-status {
+    color: #B87998;
+    font-size: 12px;
+}
+
+.song-status {
+    padding: 12px;
+}
+
+/* =================================
+   SUBMIT BUTTON
+================================= */
+
+.submit-button {
+    display: block;
+    margin: 25px auto 0;
+    padding: 11px 38px;
+    border: 1px solid var(--pink);
+    background: var(--pink);
+    color: #160A11;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-style: italic;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.submit-button:hover {
+    background: var(--light-pink);
+    box-shadow: 0 0 14px rgba(233, 138, 184, 0.3);
+}
+
+/* =================================
+   OTHER PAGES
+================================= */
+
+.page-container,
+.about-container {
+    width: 100%;
+    max-width: 750px;
+    margin: 0 auto;
+    min-height: 350px;
+}
+
+.page-title {
+    color: var(--pink);
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 27px;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+/* =================================
+   CONFESSION CARDS
+================================= */
+
+.confession-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.confession-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 22px;
+    position: relative;
+}
+
+.confession-recipient {
+    color: var(--white);
+    font-size: 17px;
+    margin-bottom: 17px;
+}
+
+.confession-recipient strong,
+.confession-message-label {
+    color: var(--pink);
+    font-weight: 500;
+    font-style: italic;
+}
+
+.confession-message-label {
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.confession-message {
+    color: var(--white);
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =================================
+   OPEN FULL CONFESSION
+================================= */
+
+.confession-open-link {
+    display: inline-block;
+    margin: 0 0 18px;
+    color: var(--pink);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.confession-open-link:hover {
+    color: var(--light-pink);
+    text-decoration: underline;
+}
+
+/* =================================
+   FULL CONFESSION PAGE
+================================= */
+
+.confession-detail-container {
+    width: 100%;
+    max-width: 750px;
+    margin: 0 auto;
+    min-height: 350px;
+}
+
+.confession-back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: var(--muted-pink);
+    font-size: 16px;
+    font-style: italic;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.confession-back-link:hover {
+    color: var(--light-pink);
+}
+
+.confession-detail-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 28px;
+}
+
+.confession-detail-card .confession-recipient {
+    margin-bottom: 22px;
+    font-size: 19px;
+}
+
+.confession-detail-card .confession-message-label {
+    margin-bottom: 10px;
+}
+
+.confession-detail-message {
+    color: var(--white);
+    font-size: 19px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 25px;
+}
+
+/* =================================
+   CONFESSION SONG
+================================= */
+
+.confession-song {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid #382432;
+    padding-top: 13px;
+}
+
+.confession-song-artwork {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    flex: 0 0 72px;
+    overflow: hidden;
+    border-radius: 3px;
+}
+
+.confession-song-cover {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+/* Instagram-style play overlay */
+
+.album-play-button {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: rgba(8, 6, 8, 0.38);
+    color: #FFFFFF;
+    font-size: 25px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.confession-song-artwork:hover .album-play-button,
+.album-play-button:focus-visible,
+.album-play-button[aria-pressed="true"] {
+    opacity: 1;
+}
+
+.album-play-button[aria-pressed="true"] {
+    background: rgba(8, 6, 8, 0.55);
+}
+
+.album-play-button:focus-visible {
+    outline: 1px solid var(--light-pink);
+    outline-offset: -3px;
+}
+
+/* Touchscreens always show the play icon */
+
+@media (hover: none) {
+    .album-play-button {
+        opacity: 1;
+        background: rgba(8, 6, 8, 0.25);
+    }
+}
+
+.song-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.song-details strong {
+    display: block;
+    color: var(--pink);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.song-details span {
+    display: block;
+    color: #A9899B;
+    font-size: 13px;
+}
+
+.confession-date {
+    display: block;
+    margin-top: 15px;
+    color: #C9A9BA;
+    font-size: 13px;
+}
+
+/* =================================
+   ABOUT PAGE
+================================= */
+
+.about-container {
+    text-align: center;
+    padding: 0 20px;
+}
+
+.about-container p {
+    color: #D2B5C4;
+    font-size: 18px;
+    line-height: 1.8;
+    max-width: 500px;
+    margin: 0 auto 22px;
+}
+
+.twitter-link {
+    color: var(--pink);
+    font-size: 17px;
+    font-style: italic;
+    text-decoration: none;
+}
+
+.twitter-link:hover {
+    color: var(--light-pink);
+}
+
+/* =================================
+   RIBBON
+================================= */
+
+.ribbon {
+    display: none;
+}
+
+/* =================================
+   RECIPIENT + MESSAGE FIELDS
+================================= */
+
+.recipient-field {
+    margin-bottom: 18px;
+}
+
+.recipient-field label,
+.message-label {
+    display: block;
+    color: var(--pink);
+    font-size: 16px;
+    font-style: italic;
+    margin-bottom: 7px;
+}
+
+.recipient-field input,
+.recipient-search {
+    width: 100%;
+    background: #0B080B;
+    color: var(--white);
+    border: 1px solid #513044;
+    padding: 12px 14px;
+    outline: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+}
+
+.recipient-field input:focus,
+.recipient-search:focus {
+    border-color: var(--pink);
+}
+
+.message-label {
+    margin-bottom: 9px;
+}
+
+.recipient-search-wrap {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 25px;
+}
+
+.recipient-search {
+    background: var(--panel);
+    font-style: italic;
+}
+
+/* =================================
+   HEART BUTTON
+================================= */
+
+.heart-button {
+    border: none;
+    background: transparent;
+    color: var(--pink);
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.heart-button:hover {
+    color: var(--light-pink);
+}
+
+/* =================================
+   MOBILE RESPONSIVENESS
+================================= */
+
+@media screen and (max-width: 600px) {
+
+    body {
+        padding: 0 12px;
+    }
+
+    .navigation {
+        gap: 15px 22px;
+        padding: 22px 5px;
+    }
+
+    .navigation a {
+        font-size: 14px;
+    }
+
+    .logo-section {
+        padding: 30px 5px 20px;
+    }
+
+    .main-logo {
+        max-width: 340px;
+    }
+
+    #confessionForm {
+        padding: 22px 17px;
+    }
+
+    #confessionForm h1 {
+        font-size: 19px;
+    }
+
+    textarea {
+        min-height: 140px;
+        font-size: 16px;
+    }
+
+    .song-section {
+        gap: 10px;
+        padding: 11px;
+    }
+
+    .album-placeholder {
+        width: 78px;
+        height: 78px;
+        min-width: 78px;
+        flex: 0 0 78px;
+    }
+
+    .page-title {
+        font-size: 23px;
+    }
+
+    .confession-card {
+        padding: 17px;
+    }
+
+    .confession-message {
+        font-size: 16px;
+    }
+
+    .confession-detail-card {
+        padding: 19px 17px;
+    }
+
+    .confession-detail-message {
+        font-size: 17px;
+    }
+
+    .confession-song-artwork {
+        width: 62px;
+        height: 62px;
+        min-width: 62px;
+        flex-basis: 62px;
+    }
+
+    .about-container p {
+        font-size: 16px;
+    }
+}
