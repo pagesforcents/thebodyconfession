@@ -473,7 +473,9 @@ if (songInput && songResults) {
 
             if (!results.length) {
                 songResults.innerHTML =
-                    "<p class='song-status'>no songs found.</p>";
+                    "<p class='song-status'>" +
+                    error.name + ": " + error.message +
+                    "</p>";
                 return;
             }
 
