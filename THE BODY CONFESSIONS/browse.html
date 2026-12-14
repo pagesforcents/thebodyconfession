@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Body — Browse Confessions</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navigation">
+        <a href="index.html">home</a>
+        <a href="browse.html" class="active">browse confessions</a>
+        <a href="recent.html">your recent confessions</a>
+        <a href="about.html">about</a>
+    </nav>
+
+    <header class="logo-section">
+        <img src="images/the-body-logo.png" alt="The Body" class="main-logo">
+    </header>
+
+    <div class="divider">
+        <span>✦</span>
+    </div>
+
+    <main class="page-container">
+
+        <h1 class="page-title">browse confessions</h1>
+
+        <div class="recipient-search-wrap">
+            <input
+                type="text"
+                id="recipientSearch"
+                class="recipient-search"
+                placeholder="search by recipient..."
+                autocomplete="off"
+                aria-label="Search confessions by recipient"
+            >
+        </div>
+
+        <div id="confessionFeed" class="confession-feed">
+        </div>
+
+    </main>
+
+    <div class="divider bottom-divider">
+        <span>✦</span>
+    </div>
+
+    <div class="ribbon-section">
+        <img src="images/ribbon.png" alt="" class="ribbon">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js"></script>
+
+</body>
+</html>
