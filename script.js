@@ -387,9 +387,10 @@ async function loadFullConfession() {
 }
 
 
+
 // =================================
 // SONG SEARCH — iTUNES API
-// JSONP + COUNTRY FALLBACK
+// MOBILE-FRIENDLY SEARCH
 // =================================
 
 const songInput = document.getElementById("songSearch");
@@ -414,150 +415,74 @@ if (songInput && songResults) {
     }
 
     let searchTimer;
-    let currentSearch = null;
-    let searchNumber = 0;
-
-    // Search using JSONP to avoid browser cross-origin fetch issues.
-    function searchItunes(query, country) {
-        return new Promise((resolve, reject) => {
-            const callbackName = "itunesSearchCallback" + (++searchNumber);
-            const script = document.createElement("script");
-            let finished = false;
-
-            const cleanup = () => {
-                if (finished) return;
-                finished = true;
-
-                clearTimeout(timeout);
-                script.remove();
-
-                try {
-                    delete window[callbackName];
-                } catch (_) {
-                    window[callbackName] = undefined;
-                }
-
-                if (currentSearch && currentSearch.cleanup === cleanup) {
-                    currentSearch.cleanup = null;
-                }
-            };
-
-            const timeout = setTimeout(() => {
-                cleanup();
-                reject(new Error("iTunes search timed out."));
-            }, 12000);
-
-            window[callbackName] = data => {
-                cleanup();
-                resolve(data);
-            };
-
-            script.onerror = () => {
-                cleanup();
-                reject(new Error("Unable to reach iTunes."));
-            };
-
-            const params = new URLSearchParams({
-                term: query,
-                media: "music",
-                entity: "song",
-                limit: "25",
-                callback: callbackName
-            });
-
-            if (country) {
-                params.set("country", country);
-            }
-
-            script.src =
-                "https://itunes.apple.com/search?" + params.toString();
-
-            if (currentSearch) {
-                currentSearch.cleanup = cleanup;
-            }
-
-            document.body.appendChild(script);
-        });
-    }
+    let currentController;
 
     async function searchSongs(query) {
-        if (currentSearch && currentSearch.cleanup) {
-            currentSearch.cleanup();
+        if (currentController) {
+            currentController.abort();
         }
 
-        const searchId = ++searchNumber;
-        currentSearch = {
-            id: searchId,
-            cleanup: null
-        };
+        const controller = new AbortController();
+        currentController = controller;
 
         songResults.innerHTML =
             "<p class='song-status'>searching...</p>";
 
         try {
-            let data = null;
-            let lastError = null;
-
-            // Try the Philippine catalog, then US, then the default catalog.
             const countries = ["ph", "us", null];
+            let results = [];
 
             for (const country of countries) {
-                if (!currentSearch || currentSearch.id !== searchId) {
-                    return;
+                const params = new URLSearchParams({
+                    term: query,
+                    media: "music",
+                    entity: "song",
+                    limit: "25"
+                });
+
+                if (country) {
+                    params.set("country", country);
                 }
 
-                try {
-                    data = await searchItunes(query, country);
-
-                    if (data && data.results && data.results.length > 0) {
-                        break;
+                const response = await fetch(
+                    "https://itunes.apple.com/search?" + params.toString(),
+                    {
+                        method: "GET",
+                        mode: "cors",
+                        credentials: "omit",
+                        cache: "no-store",
+                        signal: controller.signal
                     }
-                } catch (error) {
-                    lastError = error;
+                );
+
+                if (!response.ok) {
+                    throw new Error("Apple search request failed.");
+                }
+
+                const data = await response.json();
+
+                if (data.results && data.results.length) {
+                    results = data.results;
+                    break;
                 }
             }
 
-            if (!currentSearch || currentSearch.id !== searchId) {
-                return;
-            }
+            if (controller !== currentController) return;
 
             songResults.innerHTML = "";
 
-            if (!data || !data.results || data.results.length === 0) {
-                if (lastError && !data) {
-                    throw lastError;
-                }
-
+            if (!results.length) {
                 songResults.innerHTML =
-                    "<p class='song-status'>no songs found. try another search.</p>";
-
+                    "<p class='song-status'>no songs found.</p>";
                 return;
             }
 
-            // Remove duplicate tracks.
-            const uniqueSongs = [];
-            const seenSongs = new Set();
-
-            data.results.forEach(song => {
-                const key = (
-                    (song.trackName || "") + "|" +
-                    (song.artistName || "")
-                ).toLowerCase();
-
-                if (!seenSongs.has(key)) {
-                    seenSongs.add(key);
-                    uniqueSongs.push(song);
-                }
-            });
-
-            uniqueSongs.forEach(song => {
+            results.forEach(song => {
                 const result = document.createElement("button");
-
                 result.type = "button";
                 result.className = "song-result";
 
                 const image = document.createElement("img");
-
                 image.src = song.artworkUrl100 || "";
                 image.alt = "";
                 image.className = "song-result-cover";
@@ -569,7 +494,6 @@ if (songInput && songResults) {
                 title.textContent = song.trackName || "Untitled";
 
                 const artist = document.createElement("small");
-
                 artist.textContent =
                     (song.artistName || "Unknown artist") +
                     " · " +
@@ -588,7 +512,8 @@ if (songInput && songResults) {
                         trackViewUrl: song.trackViewUrl || ""
                     };
 
-                    selectedSong.value = JSON.stringify(selectedSongData);
+                    selectedSong.value =
+                        JSON.stringify(selectedSongData);
 
                     songInput.value =
                         selectedSongData.trackName +
@@ -596,14 +521,6 @@ if (songInput && songResults) {
                         selectedSongData.artistName;
 
                     if (albumCover && selectedSongData.artworkUrl100) {
-                        albumCover.onload = () => {
-                            albumCover.style.visibility = "visible";
-                        };
-
-                        albumCover.onerror = () => {
-                            albumCover.style.visibility = "hidden";
-                        };
-
                         albumCover.src =
                             selectedSongData.artworkUrl100.replace(
                                 "100x100bb",
@@ -620,25 +537,23 @@ if (songInput && songResults) {
             });
 
         } catch (error) {
-            if (!currentSearch || currentSearch.id !== searchId) {
-                return;
-            }
+            if (error.name === "AbortError") return;
 
             console.error("song search error:", error);
 
-            songResults.innerHTML =
-                "<p class='song-status'>unable to search songs. try again.</p>";
+            if (controller === currentController) {
+                songResults.innerHTML =
+                    "<p class='song-status'>unable to search songs. try again.</p>";
+            }
         }
     }
 
     songInput.addEventListener("input", () => {
         clearTimeout(searchTimer);
 
-        if (currentSearch && currentSearch.cleanup) {
-            currentSearch.cleanup();
+        if (currentController) {
+            currentController.abort();
         }
-
-        currentSearch = null;
 
         selectedSong.value = "";
         selectedSongData = null;
